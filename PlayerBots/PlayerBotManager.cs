@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace PlayerBots
 {
-    [BepInPlugin("com.meledy.PlayerBots", "PlayerBots", "1.7.1")]
+    [BepInPlugin("com.meledy.PlayerBots", "PlayerBots", "1.8.0")]
     public class PlayerBotManager : BaseUnityPlugin
     {
         public static System.Random random = new System.Random();
@@ -129,6 +129,16 @@ namespace PlayerBots
             SurvivorDict.Add("chef", SurvivorCatalog.FindSurvivorIndex("Chef"));
             SurvivorDict.Add("son", SurvivorCatalog.FindSurvivorIndex("FalseSon"));
             SurvivorDict.Add("falseson", SurvivorCatalog.FindSurvivorIndex("FalseSon"));
+
+            // dlc3 survivors
+            SurvivorDict.Add("dronetech", SurvivorCatalog.FindSurvivorIndex("DroneTech"));
+            SurvivorDict.Add("operator", SurvivorCatalog.FindSurvivorIndex("DroneTech"));
+            SurvivorDict.Add("drifter", SurvivorCatalog.FindSurvivorIndex("Drifter"));
+
+            // dlc4 survivors
+            SurvivorDict.Add("acolyte", SurvivorCatalog.FindSurvivorIndex("Acolyte"));
+            SurvivorDict.Add("enforcer2", SurvivorCatalog.FindSurvivorIndex("Enforcer2"));
+            SurvivorDict.Add("enforcer", SurvivorCatalog.FindSurvivorIndex("Enforcer2"));
 
             // Init skill helpers
             AiSkillHelperCatalog.Populate();
@@ -414,40 +424,41 @@ namespace PlayerBots
             // Get skill helper
             AiSkillHelper skillHelper = AiSkillHelperCatalog.CreateSkillHelper(survivorIndex);
 
+            // Get existing skill drivers if they exist
+            AISkillDriver[] skillDrivers = gameObject.GetComponents<AISkillDriver>();
+
             // Remove old skill drivers if custom skill drivers exist
             if (skillHelper.GetType() != typeof(DefaultSkillHelper))
             {
-                // Get old skill drivers
-                AISkillDriver[] skillDrivers = gameObject.GetComponents<AISkillDriver>();
-                if (skillDrivers != null)
-                {
-                    // Remove skill drivers
-                    StripSkills(skillDrivers);
-                }
+                // Remove skill drivers
+                StripSkills(skillDrivers);
 
                 // Add skill drivers based on class
                 skillHelper.InjectSkills(gameObject, ai);
-
-                // Set new skill drivers
-                PropertyInfo property = typeof(BaseAI).GetProperty("skillDrivers");
-                property.DeclaringType.GetProperty("skillDrivers");
-                property.SetValue(ai, gameObject.GetComponents<AISkillDriver>(), BindingFlags.NonPublic | BindingFlags.Instance, null, null, null);
             }
             else
             {
+                // Add generic skills since we are missing skill drivers
+                if (skillDrivers.Length == 0)
+                {
+                    skillHelper.AddGenericSkills(gameObject, ai);
+                }
+
                 // Add leash skills
                 skillHelper.AddDefaultSkills(gameObject, ai, 0);
             }
 
+            // Update the bot's BaseAI with the new skill drivers
+            PropertyInfo property = typeof(BaseAI).GetProperty("skillDrivers");
+            property.DeclaringType.GetProperty("skillDrivers");
+            property.SetValue(ai, gameObject.GetComponents<AISkillDriver>(), BindingFlags.NonPublic | BindingFlags.Instance, null, null, null);
+
             // Set BaseAI properties
-            if (ai)
-            {
-                ai.name = "PlayerBot";
-                ai.neverRetaliateFriendlies = true;
-                ai.fullVision = true;
-                ai.aimVectorDampTime = .01f;
-                ai.aimVectorMaxSpeed = 180f;
-            }
+            ai.name = "PlayerBot";
+            ai.neverRetaliateFriendlies = true;
+            ai.fullVision = true;
+            ai.aimVectorDampTime = .01f;
+            ai.aimVectorMaxSpeed = 180f;
 
             // Add playerbot controller for extra behaviors and fixes
             PlayerBotController controller = gameObject.AddComponent<PlayerBotController>();

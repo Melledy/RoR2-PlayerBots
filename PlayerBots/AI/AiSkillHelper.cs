@@ -1,5 +1,6 @@
 ﻿using PlayerBots.Custom;
 using RoR2.CharacterAI;
+using System;
 using UnityEngine;
 
 namespace PlayerBots.AI
@@ -111,6 +112,64 @@ namespace PlayerBots.AI
             skill.activationRequiresAimConfirmation = false;
             skill.movementType = AISkillDriver.MovementType.Stop;
             skill.aimType = AISkillDriver.AimType.AtMoveTarget;
+            skill.ignoreNodeGraph = false;
+            skill.resetCurrentEnemyOnNextDriverSelection = false;
+            skill.noRepeat = false;
+            skill.shouldSprint = true;
+        }
+
+        internal void AddGenericSkills(GameObject gameObject, BaseAI ai)
+        {
+            // Generic skill drivers for any character master missing them
+            AISkillDriver skill;
+
+            skill = gameObject.AddComponent<AISkillDriver>() as AISkillDriver;
+            skill.customName = "Special";
+            skill.skillSlot = RoR2.SkillSlot.Special;
+            skill.requireSkillReady = true;
+            skill.moveTargetType = AISkillDriver.TargetType.CurrentEnemy;
+            skill.minDistance = 0;
+            skill.maxDistance = 50;
+            skill.selectionRequiresTargetLoS = true;
+            skill.activationRequiresTargetLoS = true;
+            skill.activationRequiresAimConfirmation = true;
+            skill.movementType = AISkillDriver.MovementType.StrafeMovetarget;
+            skill.aimType = AISkillDriver.AimType.AtCurrentEnemy;
+            skill.ignoreNodeGraph = false;
+            skill.resetCurrentEnemyOnNextDriverSelection = false;
+            skill.noRepeat = true;
+            skill.shouldSprint = false;
+            skill.buttonPressType = AISkillDriver.ButtonPressType.TapContinuous;
+
+            skill = gameObject.AddComponent<AISkillDriver>() as AISkillDriver;
+            skill.customName = "Secondary";
+            skill.skillSlot = RoR2.SkillSlot.Secondary;
+            skill.requireSkillReady = true;
+            skill.moveTargetType = AISkillDriver.TargetType.CurrentEnemy;
+            skill.minDistance = 0;
+            skill.maxDistance = 50;
+            skill.selectionRequiresTargetLoS = true;
+            skill.activationRequiresTargetLoS = true;
+            skill.activationRequiresAimConfirmation = true;
+            skill.movementType = AISkillDriver.MovementType.StrafeMovetarget;
+            skill.aimType = AISkillDriver.AimType.AtCurrentEnemy;
+            skill.ignoreNodeGraph = false;
+            skill.resetCurrentEnemyOnNextDriverSelection = false;
+            skill.noRepeat = false;
+            skill.shouldSprint = false;
+
+            skill = gameObject.AddComponent<AISkillDriver>() as AISkillDriver;
+            skill.customName = "Primary";
+            skill.skillSlot = RoR2.SkillSlot.Primary;
+            skill.requireSkillReady = true;
+            skill.moveTargetType = AISkillDriver.TargetType.CurrentEnemy;
+            skill.minDistance = 0;
+            skill.maxDistance = 50;
+            skill.selectionRequiresTargetLoS = true;
+            skill.activationRequiresTargetLoS = true;
+            skill.activationRequiresAimConfirmation = true;
+            skill.movementType = AISkillDriver.MovementType.StrafeMovetarget;
+            skill.aimType = AISkillDriver.AimType.AtCurrentEnemy;
             skill.ignoreNodeGraph = false;
             skill.resetCurrentEnemyOnNextDriverSelection = false;
             skill.noRepeat = false;
