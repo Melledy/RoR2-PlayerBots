@@ -173,21 +173,28 @@ namespace PlayerBots.Custom
 
             for (int i = 0; i < pickups.Count; i++)
             {
-                GenericPickupController pickup = pickups[i];
+                GenericPickupController genericPickup = pickups[i];
+
+                if (genericPickup.pickup == null) { 
+                    continue;
+                }
+
+                // Get pickup index
+                PickupIndex index = genericPickup.pickup.pickupIndex;
 
                 // Skip lunar coins
-                if (PickupCatalog.GetPickupDef(pickup.pickupIndex).coinValue > 0)
+                if (PickupCatalog.GetPickupDef(index).coinValue > 0)
                 {
                     continue;
                 }
 
                 // Skip these
-                ItemDef def = ItemCatalog.GetItemDef(PickupCatalog.GetPickupDef(pickup.pickupIndex).itemIndex);
+                ItemDef def = ItemCatalog.GetItemDef(PickupCatalog.GetPickupDef(index).itemIndex);
                 if (def != null && ignoredItemTiers.Contains(def.tier))
                 {
                     continue;
                 }
-                EquipmentIndex equipmentIndex = PickupCatalog.GetPickupDef(pickup.pickupIndex).equipmentIndex;
+                EquipmentIndex equipmentIndex = PickupCatalog.GetPickupDef(index).equipmentIndex;
                 if (equipmentIndex != EquipmentIndex.None)
                 {
                     if (EquipmentCatalog.GetEquipmentDef(equipmentIndex).isLunar)
@@ -200,13 +207,13 @@ namespace PlayerBots.Custom
                     }
                 }
 
-                if (pickup.GetInteractability(this.bodyInteractor) == Interactability.Available)
+                if (genericPickup.GetInteractability(this.bodyInteractor) == Interactability.Available)
                 {
                     // Move to pickup item if within 60 meters
-                    float dist = PlayerBotUtils.GetFastDist(master.GetBody().transform.position, pickup.gameObject.transform.position);
+                    float dist = PlayerBotUtils.GetFastDist(master.GetBody().transform.position, genericPickup.gameObject.transform.position);
                     if (dist <= (60f * 60f))
                     {
-                        this.ai.customTarget.gameObject = pickup.gameObject;
+                        this.ai.customTarget.gameObject = genericPickup.gameObject;
                         return;
                     }
                 }
@@ -349,7 +356,7 @@ namespace PlayerBots.Custom
                         if (this.master.GetBody().crit >= 100f)
                         {
                             // 100% crit already - no need for this item anymore
-                            this.master.inventory.SetEquipmentIndex(EquipmentIndex.None);
+                            this.master.inventory.SetEquipmentIndex(EquipmentIndex.None, this.master.inventory.activeEquipmentLocation);
                         }
                         else
                         {
@@ -415,14 +422,14 @@ namespace PlayerBots.Custom
                 }
                 else 
                 {
-                    this.master.inventory.SetEquipmentIndex(EquipmentIndex.None);
+                    this.master.inventory.SetEquipmentIndex(EquipmentIndex.None, this.master.inventory.activeEquipmentLocation);
                 }
             }
             catch (System.Exception e)
             {
                 Debug.LogError(e);
                 Debug.Log("Error when bot is using: " + this.master.inventory.currentEquipmentIndex);
-                this.master.inventory.SetEquipmentIndex(EquipmentIndex.None);
+                this.master.inventory.SetEquipmentIndex(EquipmentIndex.None, this.master.inventory.activeEquipmentLocation);
             }
         }
 

@@ -127,11 +127,11 @@ namespace PlayerBots
                 PickupDef pickup = PickupCatalog.GetPickupDef(dropPickup);
                 if (pickup.itemIndex != ItemIndex.None)
                 {
-                    this.master.inventory.GiveItem(pickup.itemIndex, 1);
+                    this.master.inventory.GiveItemPermanent(pickup.itemIndex, 1);
                 }
                 else if (pickup.equipmentIndex != EquipmentIndex.None)
                 {
-                    this.master.inventory.SetEquipmentIndex(pickup.equipmentIndex);
+                    this.master.inventory.SetEquipmentIndex(pickup.equipmentIndex, this.master.inventory.activeEquipmentLocation);
                 }
                 else
                 {
@@ -148,7 +148,7 @@ namespace PlayerBots
                         baseToken = "PLAYER_PICKUP",
                         pickupToken = ((pickupDef != null) ? pickupDef.nameToken : null) ?? PickupCatalog.invalidPickupToken,
                         pickupColor = (pickupDef != null) ? pickupDef.baseColor : Color.black,
-                        pickupQuantity = pickup.itemIndex != ItemIndex.None ? (uint)this.master.inventory.GetItemCount(pickup.itemIndex) : 1
+                        pickupQuantity = pickup.itemIndex != ItemIndex.None ? (uint)this.master.inventory.GetItemCountPermanent(pickup.itemIndex) : 1
                     });
                 }
             }

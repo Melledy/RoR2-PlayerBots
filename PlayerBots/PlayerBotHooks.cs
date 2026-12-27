@@ -85,7 +85,7 @@ namespace PlayerBots
                             CharacterMaster master = playerbot.GetComponent<CharacterMaster>();
                             if (master && !master.IsDeadAndOutOfLivesServer() && master.teamIndex == teamIndex)
                             {
-                                master.GiveMoney(money);
+                                master.GiveMoney(money, true);
                             }
                         }
                     }

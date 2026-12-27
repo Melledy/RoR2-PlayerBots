@@ -10,11 +10,11 @@ namespace PlayerBots.AI.SkillHelpers
         public override void InjectSkills(GameObject gameObject, BaseAI ai)
         {
             // Add items
-            ai.master.inventory.GiveItem(ItemCatalog.FindItemIndex("LunarPrimaryReplacement"), 1);
-            ai.master.inventory.GiveItem(ItemCatalog.FindItemIndex("LunarSecondaryReplacement"), 1);
-            ai.master.inventory.GiveItem(ItemCatalog.FindItemIndex("LunarUtilityReplacement"), 1);
-            ai.master.inventory.GiveItem(ItemCatalog.FindItemIndex("LunarSpecialReplacement"), 1);
-            ai.master.inventory.GiveItem(ItemCatalog.FindItemIndex("HealWhileSafe"), 3);
+            ai.master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("LunarPrimaryReplacement"), 1);
+            ai.master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("LunarSecondaryReplacement"), 1);
+            ai.master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("LunarUtilityReplacement"), 1);
+            ai.master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("LunarSpecialReplacement"), 1);
+            ai.master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("HealWhileSafe"), 3);
 
             // Skills
             AISkillDriver skill3 = gameObject.AddComponent<AISkillDriver>() as AISkillDriver;

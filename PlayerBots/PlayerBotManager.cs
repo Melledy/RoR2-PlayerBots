@@ -73,9 +73,9 @@ namespace PlayerBots
             ShowNameplates = Config.Bind("Misc", "ShowNameplates", true, "Show player nameplates on playerbots if PlayerMode is false. (Host only)");
 
             PlayerMode = Config.Bind("Player Mode", "PlayerMode", false, "Makes the game treat playerbots like how regular players are treated. The bots now show up on the scoreboard, can pick up items, influence the map scaling, etc.");
-            DontScaleInteractables = Config.Bind("Player Mode", "DontScaleInteractables", true, "Prevents interactables spawn count from scaling with bots. Only active is PlayerMode is true.");
-            BotsUseInteractables = Config.Bind("Player Mode", "BotsUseInteractables", false, "[Experimental] Allow bots to use interactables, such as buying from a chest and picking up items on the ground. Only active is PlayerMode is true.");
-            ContinueAfterDeath = Config.Bind("Player Mode", "ContinueAfterDeath", false, "Bots will activate and use teleporters when all real players die. Only active is PlayerMode is true.");
+            DontScaleInteractables = Config.Bind("Player Mode", "DontScaleInteractables", true, "Prevents interactables spawn count from scaling with bots. Only active when PlayerMode is true.");
+            BotsUseInteractables = Config.Bind("Player Mode", "BotsUseInteractables", false, "[Experimental] Allow bots to use interactables, such as buying from a chest and picking up items on the ground. Only active when PlayerMode is true.");
+            ContinueAfterDeath = Config.Bind("Player Mode", "ContinueAfterDeath", false, "Bots will activate and use teleporters when all real players die. Only active when PlayerMode is true.");
 
             RespawnAfterWave = Config.Bind("Simulacrum", "RespawnAfterWave", false, "Respawns bots after each wave in simulacrum");
 
@@ -396,16 +396,16 @@ namespace PlayerBots
 
         private static void GiveStartingItems(CharacterMaster owner, CharacterMaster master)
         {
-            master.GiveMoney(owner.money);
+            master.GiveMoney(owner.money, true);
             master.inventory.CopyItemsFrom(owner.inventory);
-            master.inventory.RemoveItem(ItemCatalog.FindItemIndex("CaptainDefenseMatrix"), owner.inventory.GetItemCount(ItemCatalog.FindItemIndex("CaptainDefenseMatrix")));
-            master.inventory.GiveItem(ItemCatalog.FindItemIndex("DrizzlePlayerHelper"), 1);
+            master.inventory.RemoveItemPermanent(ItemCatalog.FindItemIndex("CaptainDefenseMatrix"), owner.inventory.GetItemCountPermanent(ItemCatalog.FindItemIndex("CaptainDefenseMatrix")));
+            master.inventory.GiveItemPermanent(ItemCatalog.FindItemIndex("DrizzlePlayerHelper"), 1);
         }
 
         private static void SetRandomSkin(CharacterMaster master, GameObject bodyPrefab)
         {
             BodyIndex bodyIndex = bodyPrefab.GetComponent<CharacterBody>().bodyIndex;
-            SkinDef[] skins = BodyCatalog.GetBodySkins(bodyIndex);
+            SkinDef[] skins = SkinCatalog.GetBodySkinDefs(bodyIndex);
             master.loadout.bodyLoadoutManager.SetSkinIndex(bodyIndex, (uint)UnityEngine.Random.Range(0, skins.Length));
         }
 
