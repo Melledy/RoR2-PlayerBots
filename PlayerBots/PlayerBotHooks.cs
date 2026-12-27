@@ -1,9 +1,13 @@
 ﻿using MonoMod.Cil;
+using MonoMod.RuntimeDetour;
 using RoR2;
+using RoR2.UI;
 using System;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.Networking;
+
 using static On.RoR2.CharacterAI.BaseAI.Target;
 
 namespace PlayerBots
@@ -224,13 +228,18 @@ namespace PlayerBots
                     orig(self);
                 };
 
-                IL.RoR2.UI.AllyCardManager.PopulateCharacterDataSet += il =>
+                // Show characters
+                // Manually create the ilhook here because the original method is private
+                var AllyCardManager_PopulateCharacterDataSet = typeof(AllyCardManager).GetMethod("PopulateCharacterDataSet", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                try
                 {
-                    ILCursor c = new ILCursor(il);
-                    c.GotoNext(x => x.MatchCallvirt<CharacterMaster>("get_playerCharacterMasterController"));
-                    c.Index += 2;
-                    c.EmitDelegate<Func<bool, bool>>(x => false);
-                };
+                    new ILHook(AllyCardManager_PopulateCharacterDataSet, Hook_PopulateCharacterDataSet);
+                }
+                catch (Exception e) 
+                { 
+                    Debug.LogException(e);
+                }
 
                 // Spectator fix
                 On.RoR2.CameraRigControllerSpectateControls.CanUserSpectateBody += (orig, viewer, body) =>
@@ -241,13 +250,16 @@ namespace PlayerBots
                 // Dont end game on dying
                 if (PlayerBotManager.ContinueAfterDeath.Value)
                 {
-                    IL.RoR2.Stage.FixedUpdate += il =>
+                    var RoR2_Stage_Update = typeof(RoR2.Stage).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+
+                    try
                     {
-                        ILCursor c = new ILCursor(il);
-                        c.GotoNext(x => x.MatchCallvirt<PlayerCharacterMasterController>("get_isConnected"));
-                        c.Index += 1;
-                        c.EmitDelegate<Func<bool, bool>>(x => true);
-                    };
+                        new ILHook(RoR2_Stage_Update, Hook_Stage_Update);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                    }
                 }
             }
         }
@@ -258,5 +270,20 @@ namespace PlayerBots
             return true;
         }
 
+        private static void Hook_PopulateCharacterDataSet(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+            c.GotoNext(x => x.MatchCallvirt<CharacterMaster>("get_playerCharacterMasterController"));
+            c.Index += 2;
+            c.EmitDelegate<Func<bool, bool>>(x => false);
+        }
+
+        private static void Hook_Stage_Update(ILContext il)
+        {
+            ILCursor c = new ILCursor(il);
+            c.GotoNext(x => x.MatchCallvirt<PlayerCharacterMasterController>("get_isConnected"));
+            c.Index += 1;
+            c.EmitDelegate<Func<bool, bool>>(x => true);
+        }
     }
 }
