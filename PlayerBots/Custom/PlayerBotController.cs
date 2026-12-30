@@ -275,20 +275,21 @@ namespace PlayerBots.Custom
         {
             if (TeleporterInteraction.instance)
             {
-                // Skip if bots can interact + iteractables on the map
+                // Skip if bots are able to interact and there are iteractables on the map
                 if (CanInteract() && this.stageCache.interactablesItem.Count > 0)
                 {
                     return false;
                 }
-                // State checking
+                // Force the bots to be near the teleporter
                 if (TeleporterInteraction.instance.isCharging)
                 {
                     this.ai.customTarget.gameObject = TeleporterInteraction.instance.gameObject;
                     this.customTargetSkillDriver.minDistance = TeleporterInteraction.instance.holdoutZoneController.currentRadius;
                 }
-                if (TeleporterInteraction.instance.isIdle || (TeleporterInteraction.instance.isCharged && PlayerBotManager.allRealPlayersDead))
+                // Try to activate teleporter
+                if ((TeleporterInteraction.instance.isIdle || TeleporterInteraction.instance.isCharged) && PlayerBotManager.allRealPlayersDead)
                 {
-                    // Try to activate teleporter
+                    // Check activation distance
                     float dist = Vector3.Distance(this.master.GetBody().transform.position, TeleporterInteraction.instance.gameObject.transform.position);
                     if (dist <= bodyInteractor.maxInteractionDistance)
                     {
