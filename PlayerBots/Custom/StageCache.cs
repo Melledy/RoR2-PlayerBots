@@ -27,20 +27,18 @@ namespace PlayerBots.Custom
 
             foreach (MultiShopController multishop in multishops)
             {
-                GameObject[] terminalGameObjects = multishop.GetFieldValue<GameObject[]>("_terminalGameObjects");
-                if (terminalGameObjects != null)
-                {
-                    foreach (GameObject terminal in terminalGameObjects)
-                    {
-                        // TODO: Check if pickup is higher priority
-                        /*
-                        ShopTerminalBehavior shop = terminal.GetComponent<ShopTerminalBehavior>();
-                        PickupIndex pickup = shop.GetFieldValue<PickupIndex>("pickupIndex");
-                        */
+                var terminalGameObjects = multishop.terminalGameObjectsList;
 
-                        // FILLER
-                        this.interactablesItem.Add(new BotInteractable<PurchaseInteraction>(terminal.gameObject));
-                    }
+                foreach (GameObject terminal in terminalGameObjects)
+                {
+                    // TODO: Check if pickup is higher priority
+                    /*
+                    ShopTerminalBehavior shop = terminal.GetComponent<ShopTerminalBehavior>();
+                    PickupIndex pickup = shop.GetFieldValue<PickupIndex>("pickupIndex");
+                    */
+
+                    // FILLER
+                    this.interactablesItem.Add(new BotInteractable<PurchaseInteraction>(terminal.gameObject));
                 }
             }
 
