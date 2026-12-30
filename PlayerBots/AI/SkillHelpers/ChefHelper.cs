@@ -12,7 +12,7 @@ namespace PlayerBots.AI.SkillHelpers
             // Init
             AISkillDriver skill;
 
-            // Class skills
+            // Survivor skills
             skill = gameObject.AddComponent<AISkillDriver>() as AISkillDriver;
             skill.customName = "Utility";
             skill.skillSlot = RoR2.SkillSlot.Utility;
